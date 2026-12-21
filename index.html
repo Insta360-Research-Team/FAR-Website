@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FAR (ICLR 2027) reconstructs outdoor scenes in 3D and plans the next viewpoint using 360° RGB images and known camera poses. Explore simulated flights and compare the maps.">
+<title>FAR — Fast Active Reconstruction by Omnidirectional View | ICLR 2027</title>
+<link rel="stylesheet" href="site.css?v=243ca4c619a8">
+<link rel="icon" href="assets/insta360-icon.png" type="image/png">
+<body id="top">
+<main>
+<section id="viewer" aria-label="3D Scenes">
+<header><a class="logo" href="#top"><img src="assets/insta360.png" width="228" height="48" alt="Insta360"></a>
+<nav aria-label="Project"><a href="#replay">Replay</a><a href="#method">Contributions</a><a href="#planning" title="Flight Trajectories and Reconstruction Quality">Results</a><a href="#pipeline">Pipeline</a></nav></header>
+<div class="intro">
+  <div class="venue">ICLR 2027</div>
+  <h1><span class="acro"><span>F</span>ast <span>A</span>ctive <br><span>R</span>econstruction</span> <em>by Omnidirectional View</em></h1>
+  <div class="publication-authors">
+    <span class="author-block">Hao Hu<sup>1,2*</sup></span>
+    <span class="author-block">Boyang Lan<sup>1,3*</sup></span>
+    <span class="author-block">Weibo Yao<sup>1,4</sup></span>
+    <span class="author-block">Yuhang Zhang<sup>1</sup></span>
+    <span class="author-block">Xiaolin Tang<sup>1</sup></span>
+    <span class="author-block">Jason Li<sup>5</sup></span>
+    <span class="author-block">Lai Jiang<sup>3</sup></span>
+    <span class="author-block">Lu Qi<sup>1,6†</sup></span>
+  </div>
+  <div id="institutions" aria-label="Author affiliations">
+    <button type="button" popovertarget="institutions" popovertargetaction="hide" aria-label="Close affiliations">×</button>
+    <div class="affiliations">
+      <span class="affiliation-block"><sup>1</sup>Arashi Vision Inc.</span>
+      <span class="affiliation-block"><sup>2</sup>Beijing Institute of Technology</span>
+      <span class="affiliation-block"><sup>3</sup>Beihang University</span>
+      <span class="affiliation-block"><sup>4</sup>South China University of Technology</span>
+      <span class="affiliation-block"><sup>5</sup>Nanyang Technological University</span>
+      <span class="affiliation-block"><sup>6</sup>Wuhan University</span>
+    </div>
+  </div>
+  <div class="equal-contribution">
+    <button type="button" popovertarget="institutions" hidden>Affiliations <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <span><sup>*</sup>Equal contribution</span>
+    <span><sup>†</sup>Corresponding author</span>
+  </div>
+
+  <div class="resources" role="group" aria-label="Project resources">
+    <!-- At release, set the external URL and remove role and aria-disabled. -->
+    <a id="paper-link" role="link" aria-disabled="true">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8M8 16h6"/></svg>
+      Paper
+    </a>
+    <a id="code-link" role="link" aria-disabled="true">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+      Code
+    </a>
+    <a id="datasets-link" role="link" aria-disabled="true">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 6v12c0 4.7 18 4.7 18 0V6M3 12c0 4.7 18 4.7 18 0"/></svg>
+      Datasets
+    </a>
+  </div>
+</div>
+<div id="stage"><canvas id="view" aria-label="Ground-truth point cloud from a simulated flight. Drag to rotate. Expand to zoom."></canvas><span id="status">Loading 3D…</span></div>
+<div class="hint"><svg viewBox="0 0 24 24"><path d="M8 15C-3 13 1 6 12 6s15 7 4 9m-1-3-2 4 4 2"/></svg> Drag to rotate</div>
+<div class="tools"><button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button>
+<button id="expand" title="Expand or close" aria-label="Expand or close"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div>
+<div class="player"><button id="play">Play</button><strong id="scene-title">Neuschwanstein</strong><input type="range" min="0" id="frame" aria-label="Flight frame"><span id="step-label"></span></div>
+<section id="scenes" aria-label="Explore the scenes"><div id="choices"></div></section>
+<div id="scene-note">Simulation · Ground-truth point cloud</div>
+</section>
+<div class="reading">
+<nav id="toc" aria-label="Table of contents">
+<div class="toc-head">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h9"/></svg>
+<span>On this page</span>
+<button id="toc-toggle" aria-controls="toc-links" aria-expanded="false" aria-label="Table of contents">
+<span id="toc-current">Contents</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+<div class="progress" aria-hidden="true"></div>
+<div id="toc-links">
+<a href="#viewer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg>3D Scenes</a>
+<a href="#replay"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3z"/></svg>RGB-to-3D Flight Replay</a>
+<a href="#method"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Main Contributions</a>
+<a href="#planning"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm12 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8.5 5.5H17a3.25 3.25 0 0 1 0 6.5H7a3.25 3.25 0 0 0 0 6.5h8.5"/></svg>Flight Trajectories</a>
+<a href="#results"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M8 12l4-3 4 3-4 3-4-3Z"/></svg>Reconstruction Quality</a>
+<a href="#pipeline"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M10 6h7v6m-3 6H7v-6"/></svg>Reconstruction Pipeline</a>
+<a href="#benchmark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6c0-5 18-5 18 0S3 11 3 6Zm0 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0"/></svg>FAR26 Dataset and Simulator</a>
+</div>
+</nav>
+<div class="article">
+<section id="replay" class="chapter">
+<h2>RGB-to-3D Flight Replay</h2>
+<div class="replay-head">
+<p>With <strong>360° RGB images and known camera poses</strong>, FAR builds a 3D map and plans the next view without a depth sensor.</p>
+<div class="run-switch">
+<button type="button" id="previous-run" aria-label="Previous scene">‹</button>
+<span id="run-dataset"></span>
+<select id="run" aria-label="Replay scene" aria-describedby="run-dataset">
+  <optgroup label="MACARONS++" data-cards="run-cards">
+    <option value="eiffel" data-version="87f3165d61cc" data-captures="38">Eiffel</option>
+    <option value="neuschwanstein" data-version="b3c71dc7653f" data-captures="23">Neuschwanstein</option>
+    <option value="pisa" data-version="bf575ea2149d" data-captures="26">Pisa</option>
+    <option value="pantheon" data-version="7bc5afca809b" data-captures="23">Pantheon</option>
+    <option value="colosseum" data-version="37ad86f64b22" data-captures="70">Colosseum</option>
+    <option value="alhambra" data-version="21122f682e20" data-captures="27">Alhambra</option>
+    <option value="fushimi" data-version="2d7fd4588acf" data-captures="36">Fushimi Castle</option>
+    <option value="bridge" data-version="d1b8ba350215" data-captures="68">Bridge</option>
+  </optgroup>
+  <optgroup label="FAR26" data-cards="run-cards-far26">
+    <option value="newyork_city" data-version="ad5db0672016" data-captures="47">New York City</option>
+    <option value="rome" data-version="c359d5d904ac" data-captures="40">Rome</option>
+    <option value="modular_neighborhood_pack" data-version="c1a83d7a0813" data-captures="71">Modular Neighborhood</option>
+    <option value="old_factory" data-version="76929ebd95b2" data-captures="20">Old Factory</option>
+    <option value="miami_beach" data-version="bdd4c3f8e496" data-captures="53">Miami Beach</option>
+  </optgroup>
+</select>
+<button type="button" id="next-run" aria-label="Next scene">›</button>
+</div></div>
+<div class="scene-row" role="group" aria-labelledby="mac-label">
+  <div class="scene-source" id="mac-label"><strong>MACARONS++</strong> Landmarks</div>
+  <div class="scene-cards" id="run-cards"></div>
+</div>
+<figure>
+<div class="triptych">
+  <div class="rgb-view">
+    <span class="view-label">RGB PANORAMA</span>
+    <video id="flight-video" muted playsinline preload="none" aria-label="Simulated panoramic flight"></video>
+  </div>
+  <div class="depth-view">
+    <span class="view-label">PREDICTED DEPTH</span>
+    <img id="flight-depth" alt="Panoramic depth prediction at the latest available capture">
+    <span id="depth-status" class="depth-status"></span>
+  </div>
+  <div id="overlay" class="map-panel">
+    <canvas id="comparison" aria-label="3D map comparison. Drag to rotate both maps."></canvas>
+    <div class="prediction"><span class="view-label">PREDICT</span></div>
+    <div class="ground-truth"><span class="view-label">GT</span></div>
+    <input type="range" min="0" max="100" value="50" id="split" class="map-split" aria-label="Reveal ground truth over prediction">
+    <div class="grip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></div>
+    <div id="map-status" class="map-status" role="status"></div>
+    <div class="map-tools">
+      <span>Drag to rotate</span>
+      <button id="map-out" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="map-in" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="map-reset" title="Reset view" aria-label="Reset map view"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button>
+      <button id="map-expand" title="Toggle fullscreen" aria-label="Toggle map fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+    </div>
+  </div>
+</div>
+<div class="transport"><button id="advance">Play</button><input id="seek" type="range" min="0" max="599" value="0" aria-label="Flight frame"><output id="counter">0:00 / 0:20</output></div>
+<span id="capture-error" role="status"></span>
+<figcaption><span id="replay-summary"></span> For display only, we hide predicted points at least 3 m from the full ground-truth cloud. Depth estimates and scores are unaffected.</figcaption>
+</figure>
+<div class="scene-row" role="group" aria-labelledby="far26-label">
+  <div class="scene-source" id="far26-label"><strong>FAR26</strong> Our benchmark</div>
+  <div class="scene-cards" id="run-cards-far26"></div>
+</div>
+</section>
+
+<section id="method" class="chapter">
+<div class="contributions">
+  <div>
+    <h2>Main Contributions</h2>
+    <p><strong>Metric geometry.</strong> The Spherical Ray Adapter helps predict depth from panoramas. FAR triangulates matching features to recover distances in meters.</p>
+    <p><strong>Adaptive planning.</strong> Each new panorama updates the map. FAR adjusts the map resolution and the search for the next viewpoint to the size of the scene.</p>
+    <p><strong>FAR26.</strong> A shared simulator lets researchers compare methods on 20 outdoor scenes with reference geometry.</p>
+    <p class="finding">On MACARONS++, FAR with predicted depth achieves <strong>3.9 percentage points</strong> higher mean coverage and a <strong>27% shorter</strong> mean path than MAGICIAN with ground-truth depth.</p>
+  </div>
+  <div class="flight-results">
+    <h3 id="coverage">Flight planning on MACARONS++</h3>
+    <table class="metrics" aria-labelledby="coverage" aria-describedby="protocol">
+      <thead><tr><th scope="col">Planner</th><th scope="col">Depth</th><th scope="col">Coverage ↑</th><th scope="col">AUC ↑</th><th scope="col">Path (m) ↓</th></tr></thead>
+      <tbody aria-label="Planners with ground-truth depth">
+        <tr><th scope="row">EPIC</th><td>GT</td><td>65.6%</td><td>0.377</td><td>1,807</td></tr>
+        <tr><th scope="row">MAGICIAN</th><td>GT</td><td>79.4%</td><td>0.500</td><td>1,400</td></tr>
+        <tr><th scope="row">FAR</th><td>GT</td><td>85.6%</td><td>0.663</td><td>1,111</td></tr>
+      </tbody>
+      <tbody aria-label="FAR planner with predicted depth">
+        <tr><th scope="row">FAR</th><td>DAP</td><td>13.8%</td><td>0.078</td><td>2,334</td></tr>
+        <tr><th scope="row">FAR</th><td>PanoVGGT</td><td>69.2%</td><td>0.421</td><td>822</td></tr>
+        <tr class="ours"><th scope="row">FAR</th><td>FAR</td><td>83.3%</td><td>0.634</td><td>1,017</td></tr>
+      </tbody>
+    </table>
+    <p id="protocol" class="details">Averages over 11 scenes with five starting positions each. Coverage is the share of reference points within 1 m of the map. AUC summarizes the coverage–distance curve up to each scene’s flight budget.</p>
+  </div>
+</div>
+</section>
+
+<section id="planning" class="chapter">
+<div class="figure-heading">
+  <h2>Flight Trajectories</h2>
+  <div class="examples" role="group" aria-label="Trajectory scene">
+    <button aria-pressed="true" data-traj="neuschwanstein">Neuschwanstein</button>
+    <button aria-pressed="false" data-traj="fushimi">Fushimi</button>
+    <button aria-pressed="false" data-traj="colosseum">Colosseum</button>
+    <button aria-pressed="false" data-traj="liberty">Liberty</button>
+    <button aria-pressed="false" data-traj="pisa">Pisa</button>
+  </div>
+</div>
+<figure class="trajectories">
+  <a href="assets/traj/neuschwanstein.webp" target="_blank" rel="noopener" title="Open full-size trajectories in a new tab">
+    <img id="traj-img" loading="lazy" width="1800" height="886" src="assets/traj/neuschwanstein.webp" alt="Neuschwanstein flight paths">
+  </a>
+  <figcaption><strong>Top row</strong> · FAR, MAGICIAN and EPIC use ground-truth depth. <strong>Bottom row</strong> · The FAR planner uses depth from FAR, PanoVGGT or DAP. Color shows flight progress.</figcaption>
+</figure>
+</section>
+
+<section id="results" class="chapter">
+<div class="figure-heading">
+  <h2>Reconstruction Quality</h2>
+  <div class="examples" role="group" aria-label="Depth example">
+    <button aria-pressed="true" data-depth="1">Fushimi</button>
+    <button aria-pressed="false" data-depth="0">Neuschwanstein</button>
+    <button aria-pressed="false" data-depth="2">Factory</button>
+  </div>
+</div>
+<figure class="depth">
+  <div class="depth-grid" data-scene="1">
+    <div><div class="crop"><img loading="lazy" data-column="0" src="assets/depth-1-0.webp" alt="Fushimi RGB input"></div><strong>RGB input</strong></div>
+    <div><div class="crop"><img loading="lazy" data-column="1" src="assets/depth-1-1.webp" alt="Fushimi ground truth"></div><strong>Ground truth</strong></div>
+    <div class="ours"><div class="crop"><img loading="lazy" data-column="2" src="assets/depth-1-2.webp" alt="Fushimi FAR depth"></div><strong>FAR</strong></div>
+    <div><div class="crop"><img loading="lazy" data-column="3" src="assets/depth-1-3.webp" alt="Fushimi PanoVGGT depth"></div><strong>PanoVGGT</strong></div>
+    <div><div class="crop"><img loading="lazy" data-column="4" src="assets/depth-1-4.webp" alt="Fushimi VGGT-Ω depth"></div><strong>VGGT-Ω</strong></div>
+    <div><div class="crop"><img loading="lazy" data-column="5" src="assets/depth-1-5.webp" alt="Fushimi Wid3R depth"></div><strong>Wid3R</strong></div>
+  </div>
+  <figcaption>All panels show the same crop. We align each baseline’s depth predictions to metric scale.</figcaption>
+</figure>
+<div class="quality-results">
+  <div class="figure-heading">
+    <h3 id="accuracy">Depth error and map accuracy</h3>
+    <div class="datasets" role="group" aria-label="Evaluation dataset">
+      <button aria-pressed="true" aria-controls="macstats">MACARONS++</button>
+      <button aria-pressed="false" aria-controls="far26stats">FAR26</button>
+    </div>
+  </div>
+  <table class="metrics" aria-labelledby="accuracy" aria-describedby="quality-protocol">
+    <thead><tr><th scope="col">Method</th><th scope="col">AbsRel ↓</th><th scope="col">RMSE (m) ↓</th><th scope="col">F-score @ 1 m ↑</th></tr></thead>
+    <tbody id="macstats" aria-label="MACARONS++" data-sample="11 MACARONS++ scenes">
+      <tr><th scope="row">VGGT-Ω</th><td>0.3047</td><td>38.29</td><td>0.292</td></tr>
+      <tr><th scope="row">Argus</th><td>0.5328</td><td>69.61</td><td>0.227</td></tr>
+      <tr><th scope="row">Wid3R</th><td>0.1553</td><td>40.95</td><td>0.458</td></tr>
+      <tr><th scope="row">PanoVGGT</th><td>0.1667</td><td>27.18</td><td>0.499</td></tr>
+      <tr class="ours"><th scope="row">FAR</th><td>0.1196</td><td>23.29</td><td>0.586</td></tr>
+    </tbody>
+    <tbody id="far26stats" aria-label="FAR26" data-sample="four held-out FAR26 scenes" hidden>
+      <tr><th scope="row">VGGT-Ω</th><td>0.2908</td><td>36.16</td><td>0.349</td></tr>
+      <tr><th scope="row">Argus</th><td>0.2864</td><td>38.17</td><td>0.373</td></tr>
+      <tr><th scope="row">Wid3R</th><td>0.1069</td><td>19.92</td><td>0.583</td></tr>
+      <tr><th scope="row">PanoVGGT</th><td>0.1294</td><td>15.18</td><td>0.587</td></tr>
+      <tr class="ours"><th scope="row">FAR</th><td>0.0696</td><td>12.09</td><td>0.740</td></tr>
+    </tbody>
+  </table>
+  <p id="quality-protocol" class="details"><span id="quality-sample" aria-live="polite">Averages over 11 MACARONS++ scenes.</span> All methods use the same panoramas from flights that FAR planned with ground-truth depth. AbsRel and RMSE measure depth error over eight-frame windows. F-score measures the final map at a 1 m threshold.</p>
+</div>
+</section>
+<section id="pipeline" class="chapter">
+<h2>Reconstruction Pipeline</h2>
+<div class="pipeline-layout">
+  <figure class="framework">
+    <a href="assets/framework.webp" target="_blank" rel="noopener" aria-label="Open the full-resolution pipeline diagram in a new tab">
+      <img loading="lazy" src="assets/framework.webp" width="3000" height="2131" alt="The top row turns panoramas and poses into a metric map. The lower row uses the map to select the next camera position and repeat the capture.">
+    </a>
+  </figure>
+  <div class="pipeline-guide">
+    <div>
+      <h3>From panoramas to meters</h3>
+      <p>The Spherical Ray Adapter encodes viewing directions and relative camera poses for depth prediction.</p>
+      <p>FAR triangulates matched features using known camera positions to recover depth in meters. A persistent voxel map provides context from earlier views to refine depth.</p>
+    </div>
+    <div>
+      <h3>Choosing the next view</h3>
+      <p>FAR adjusts the voxel size and the radius for sampling viewpoints to match the scene’s scale.</p>
+      <p>The planner looks for gaps along the edges of mapped surfaces. It selects a nearby position that brings those areas into view, then captures another panorama.</p>
+    </div>
+  </div>
+</div>
+</section>
+<section id="benchmark" class="chapter">
+<h2>FAR26 Dataset and Simulator</h2>
+<div class="benchmark-intro">
+  <p><strong>Benchmark.</strong> We built FAR26 from 20 outdoor scenes with panoramas, camera poses and ground-truth geometry.</p>
+  <p><strong>Simulator.</strong> Researchers can configure monocular cameras, panoramic cameras or LiDAR independently of the planner. Shared interfaces support custom perception modules and planners such as FAR, MAGICIAN and EPIC.</p>
+</div>
+<figure class="far26-panos">
+<div class="pano-grid">
+<button type="button" data-pano="assets/pano1.webp" aria-label="Explore FAR26 panorama 1 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano1.webp" alt="FAR26 equirectangular panorama 1"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano2.webp" aria-label="Explore FAR26 panorama 2 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano2.webp" alt="FAR26 equirectangular panorama 2"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano3.webp" aria-label="Explore FAR26 panorama 3 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano3.webp" alt="FAR26 equirectangular panorama 3"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano4.webp" aria-label="Explore FAR26 panorama 4 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano4.webp" alt="FAR26 equirectangular panorama 4"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano5.webp" aria-label="Explore FAR26 panorama 5 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano5.webp" alt="FAR26 equirectangular panorama 5"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano6.webp" aria-label="Explore FAR26 panorama 6 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano6.webp" alt="FAR26 equirectangular panorama 6"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano7.webp" aria-label="Explore FAR26 panorama 7 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano7.webp" alt="FAR26 equirectangular panorama 7"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano8.webp" aria-label="Explore FAR26 panorama 8 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano8.webp" alt="FAR26 equirectangular panorama 8"><span class="badge360">360°</span></button>
+<button type="button" data-pano="assets/pano9.webp" aria-label="Explore FAR26 panorama 9 in 360°"><img loading="lazy" width="2048" height="1024" src="assets/pano9.webp" alt="FAR26 equirectangular panorama 9"><span class="badge360">360°</span></button>
+</div>
+<figcaption>Select a panorama to explore a FAR26 scene in 360°.</figcaption>
+</figure>
+</section>
+<footer>
+<p class="acknowledgement">This work was carried out while Hao Hu, Boyang Lan, and Weibo Yao were research interns at Insta360 Research. Hao Hu was in charge of the planning algorithm and the simulator, and Boyang Lan was in charge of the reconstruction algorithm. Yuhang Zhang and Xiaolin Tang are the project leaders.</p>
+<figure class="citation">
+<figcaption>Citation</figcaption>
+<pre><code>@inproceedings{hu2027far,
+  title     = {Fast Active Reconstruction by Omnidirectional View},
+  author    = {Hu, Hao and Lan, Boyang and Yao, Weibo and Zhang, Yuhang and
+               Tang, Xiaolin and Li, Jason and Jiang, Lai and Qi, Lu},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027}
+}</code></pre>
+<button type="button" id="copy-citation">Copy</button>
+</figure>
+<div class="footer-bar"><a class="logo" href="#top"><img src="assets/insta360.png" width="228" height="48" alt="Insta360"></a><a href="#top">Back to top ↑</a></div>
+</footer>
+</div>
+</div>
+</main>
+<div class="pano-modal" id="pano-modal" role="dialog" aria-modal="true" aria-label="FAR26 360-degree panorama viewer" hidden>
+<div class="pano-stage" id="pano-stage"></div>
+<button class="pano-close" type="button" aria-label="Close panorama">&times;</button>
+<div class="pano-hint">Drag to look around · Scroll to zoom · Esc to close</div>
+</div>
+<script type="module" src="assets/viewer.js?v=ae27a6aebc7f"></script>
+<script src="toc.js?v=14e8130a7c57"></script>
+<script>
+document.getElementById('copy-citation').addEventListener('click', function (event) {
+  const button = event.currentTarget;
+  const text = button.parentElement.querySelector('code').innerText;
+  navigator.clipboard.writeText(text).then(function () {
+    const original = button.textContent;
+    button.textContent = 'Copied';
+    setTimeout(function () { button.textContent = original; }, 1500);
+  });
+});
+</script>
+</body></html>

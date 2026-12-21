@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="FAR (ICLR 2027) reconstructs outdoor scenes in 3D and plans the next viewpoint using 360° RGB images and known camera poses. Explore simulated flights and compare the maps.">
 <title>FAR — Fast Active Reconstruction by Omnidirectional View | ICLR 2027</title>
-<link rel="stylesheet" href="site.css?v=243ca4c619a8">
+<link rel="stylesheet" href="site.css?v=f9bf2b9a1b8f">
 <link rel="icon" href="assets/insta360-icon.png" type="image/png">
 <body id="top">
 <main>
@@ -42,16 +42,16 @@
   </div>
 
   <div class="resources" role="group" aria-label="Project resources">
-    <!-- At release, set the external URL and remove role and aria-disabled. -->
-    <a id="paper-link" role="link" aria-disabled="true">
+    <!-- At release, set the external URL, drop data-soon and remove the dialog handler. -->
+    <a id="paper-link" role="link" aria-disabled="true" data-soon="The paper">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8M8 16h6"/></svg>
       Paper
     </a>
-    <a id="code-link" role="link" aria-disabled="true">
+    <a id="code-link" role="link" aria-disabled="true" data-soon="The code">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
       Code
     </a>
-    <a id="datasets-link" role="link" aria-disabled="true">
+    <a id="datasets-link" role="link" aria-disabled="true" data-soon="The datasets">
       <svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 6v12c0 4.7 18 4.7 18 0V6M3 12c0 4.7 18 4.7 18 0"/></svg>
       Datasets
     </a>
@@ -297,12 +297,12 @@
 <p class="acknowledgement">This work was carried out while Hao Hu, Boyang Lan, and Weibo Yao were research interns at Insta360 Research. Hao Hu was in charge of the planning algorithm and the simulator, and Boyang Lan was in charge of the reconstruction algorithm. Yuhang Zhang and Xiaolin Tang are the project leaders.</p>
 <figure class="citation">
 <figcaption>Citation</figcaption>
-<pre><code>@inproceedings{hu2027far,
-  title     = {Fast Active Reconstruction by Omnidirectional View},
-  author    = {Hu, Hao and Lan, Boyang and Yao, Weibo and Zhang, Yuhang and
-               Tang, Xiaolin and Li, Jason and Jiang, Lai and Qi, Lu},
-  booktitle = {International Conference on Learning Representations},
-  year      = {2027}
+<pre><code>@misc{hu2027far,
+  title  = {Fast Active Reconstruction by Omnidirectional View},
+  author = {Hu, Hao and Lan, Boyang and Yao, Weibo and Zhang, Yuhang and
+            Tang, Xiaolin and Li, Jason and Jiang, Lai and Qi, Lu},
+  note   = {arXiv preprint, to be released. This entry will be updated once the preprint is available.},
+  year   = {2027}
 }</code></pre>
 <button type="button" id="copy-citation">Copy</button>
 </figure>
@@ -311,6 +311,10 @@
 </div>
 </div>
 </main>
+<dialog id="soon" aria-labelledby="soon-text">
+<p id="soon-text"></p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
 <div class="pano-modal" id="pano-modal" role="dialog" aria-modal="true" aria-label="FAR26 360-degree panorama viewer" hidden>
 <div class="pano-stage" id="pano-stage"></div>
 <button class="pano-close" type="button" aria-label="Close panorama">&times;</button>
@@ -326,6 +330,14 @@ document.getElementById('copy-citation').addEventListener('click', function (eve
     const original = button.textContent;
     button.textContent = 'Copied';
     setTimeout(function () { button.textContent = original; }, 1500);
+  });
+});
+
+document.querySelectorAll('.resources [data-soon]').forEach(function (link) {
+  link.addEventListener('click', function (event) {
+    event.preventDefault();
+    document.getElementById('soon-text').textContent = link.dataset.soon + ' will be released soon.';
+    document.getElementById('soon').showModal();
   });
 });
 </script>

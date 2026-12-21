@@ -28,7 +28,15 @@ def check_opening(browser):
         };""")
     page.goto(SITE)
     assert page.inner_text('.venue') == 'ICLR 2027'
-    assert '@inproceedings{hu2027far' in page.inner_text('.citation code')
+    citation = page.inner_text('.citation code')
+    assert '@misc{hu2027far' in citation
+    assert 'arXiv preprint, to be released' in citation
+    assert 'booktitle' not in citation
+    page.click('#paper-link')
+    page.wait_for_selector('#soon', state='visible')
+    assert page.inner_text('#soon-text') == 'The paper will be released soon.'
+    page.click('#soon button')
+    page.wait_for_selector('#soon', state='hidden')
     ids = page.locator('#choices button').evaluate_all('buttons => buttons.map(b=>b.dataset.scene)')
     assert ids == ['neuschwanstein', 'eiffel', 'pisa', 'pantheon', 'colosseum', 'fushimi']
     for name in ids:

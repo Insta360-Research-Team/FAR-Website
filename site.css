@@ -151,7 +151,7 @@ h1 em{display:block;margin-top:.34em;font:500 .4em/1.3 Outfit,sans-serif;font-st
 }
 .affiliations sup,.equal-contribution sup{font-size:.8em;margin:0 3px 0 0}
 .equal-contribution{font-size:clamp(12px,.92vw,14px);color:#c0c6cd;gap:2px 16px;margin-top:8px}
-.intro button,.resources a,#institutions[popover],.intro h1,.publication-authors,.affiliations{pointer-events:auto}
+.intro button,.resources a,#institutions[popover],.intro h1,.publication-authors,.affiliations,#soon{pointer-events:auto}
 .equal-contribution button{color:#fff;font-weight:600}
 .equal-contribution svg{width:14px;height:14px;vertical-align:middle}
 #institutions:not([popover]) button{display:none}
@@ -162,7 +162,14 @@ h1 em{display:block;margin-top:.34em;font:500 .4em/1.3 Outfit,sans-serif;font-st
 .resources{display:flex;align-items:center;gap:9px;margin-top:var(--space);font:15px/1.2 Outfit,sans-serif}
 .resources a{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border:1px solid #ffffff8a;background:#ffffff14;border-radius:var(--r-pill);backdrop-filter:blur(8px);transition:background .15s,color .15s,border-color .15s}
 .resources svg{width:17px;height:17px;stroke-linecap:round}
-.resources [aria-disabled]{cursor:default;color:#aeb6bd;border-color:#ffffff2e;background:transparent}
+.resources [aria-disabled]{color:#aeb6bd;border-color:#ffffff2e;background:transparent}
+.resources [data-soon]{cursor:pointer}
+#soon{margin:auto;width:min(340px,92vw);padding:26px 24px 20px;background:#171c22;color:white;border:1px solid #fff3;border-radius:var(--r-md)}
+#soon::backdrop{background:#0009}
+#soon p{margin:0;font:600 16px/1.5 Outfit,sans-serif;text-align:center}
+#soon form{display:flex;justify-content:center;margin-top:18px}
+#soon button{font:600 14px/1 Outfit,sans-serif;padding:8px 22px;border:1px solid #ffffff8a;border-radius:var(--r-pill);background:transparent;color:white}
+#soon button:hover{color:#15191c;background:white;border-color:white}
 .resources a[href]:hover{color:#15191c;background:white;border-color:white;text-shadow:none}
 .player,#scenes,.hint,.tools,#scene-note{position:absolute;left:var(--edge);right:var(--edge);z-index:1}
 .hint,#scene-note{font:12px/1.4 monospace}

@@ -1,0 +1,27 @@
+index.html
+  fa8b38cf55a9136f 30,45,50-51,54-60
+README.md
+  fa8b38cf55a9136f 25
+scripts/check_replay.py
+  fa8b38cf55a9136f 40-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "1456acace9f466ad6638322acf2c9e8f6a6b1be6",
+  "prompts": {
+    "fa8b38cf55a9136f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e27e8865-6fed-4a19-a289-bb97c56f76e0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "zhangyuhang1",
+      "messages": [],
+      "total_additions": 78,
+      "total_deletions": 8,
+      "accepted_lines": 328,
+      "overriden_lines": 0
+    }
+  }
+}

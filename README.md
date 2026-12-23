@@ -22,7 +22,7 @@ The browser check requires Python Playwright, Google Chrome and a running previe
 
 ## Release
 
-Paper, Code and Datasets are disabled placeholders. When external URLs are available, add `href` to the corresponding links in `index.html` and remove `role` and `aria-disabled`. Configure the host to revalidate HTML on each visit and include query strings in static asset cache keys. Byte-range support lets the opening viewer request just the ground-truth portion of a point cloud and the replay stream its video.
+Code, Model and Dataset link to the GitHub repository and the two Hugging Face repositories. The Paper link is still a disabled placeholder: when the paper URL is available, add `href` to `#paper-link` in `index.html`, remove `role`, `aria-disabled` and `data-soon`, and drop the soon dialog and its handler. Configure the host to revalidate HTML on each visit and include query strings in static asset cache keys. Byte-range support lets the opening viewer request just the ground-truth portion of a point cloud and the replay stream its video.
 
 GitHub Pages serves this repository from the `main` branch. The site is built to work from the `/FAR-Website/` subpath.
 

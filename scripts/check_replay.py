@@ -37,6 +37,13 @@ def check_opening(browser):
     assert page.inner_text('#soon-text') == 'The paper will be released soon.'
     page.click('#soon button')
     page.wait_for_selector('#soon', state='hidden')
+    assert page.get_attribute('#code-link', 'href') == 'https://github.com/Insta360-Research-Team/FAR'
+    assert page.get_attribute('#model-link', 'href') == 'https://huggingface.co/Insta360-Research/FAR_weights'
+    assert page.get_attribute('#dataset-link', 'href') == 'https://huggingface.co/datasets/Insta360-Research/FAR_simulator'
+    for selector in ('#code-link', '#model-link', '#dataset-link'):
+        assert page.get_attribute(selector, 'aria-disabled') is None
+        assert page.get_attribute(selector, 'data-soon') is None
+        assert page.get_attribute(selector, 'target') == '_blank'
     ids = page.locator('#choices button').evaluate_all('buttons => buttons.map(b=>b.dataset.scene)')
     assert ids == ['neuschwanstein', 'eiffel', 'pisa', 'pantheon', 'colosseum', 'fushimi']
     for name in ids:
